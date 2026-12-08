@@ -4,6 +4,6 @@
 - name: andrewrothstein.kubectl
   version: v1.5.11
 - name: andrewrothstein.argocd
-  version: v1.3.12
+  version: v1.3.13
 - name: bradfordwagner.go-releaser-install
   version: 1.5.2
