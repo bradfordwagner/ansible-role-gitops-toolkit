@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   container:
-    uses: bradfordwagner/gh-template-lib/.github/workflows/ansible_role.yml@15b233fb2fc6108fa811c065baadf74dfc899788 # 0.3.0
+    uses: bradfordwagner/gh-template-lib/.github/workflows/ansible_role.yml@68be93e7bd003b22cd5da7ccabdcec72400e9b57 # 0.3.1
     permissions:
       contents: read
     with:
