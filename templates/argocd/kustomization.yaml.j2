@@ -8,3 +8,12 @@ resources:
 {% if gtk_argocd_helm_repos %}
   - repositories.yaml
 {% endif %}
+
+# upstream binds the ServiceAccounts in `argocd`; `namespace` above moves them but not these subjects
+patches:
+  - target:
+      kind: ClusterRoleBinding
+    patch: |-
+      - op: replace
+        path: /subjects/0/namespace
+        value: {{ _gtk_argocd.namespace }}

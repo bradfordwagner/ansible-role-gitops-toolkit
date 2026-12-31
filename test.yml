@@ -13,6 +13,11 @@
           git:
             # disable - builder image does not have git installed - oops!
             enabled: false
+      gtk_argocd_helm_repos:
+        - name: hashicorp
+          url: https://helm.releases.hashicorp.com
+        - name: My_Charts
+          url: https://example.com/charts
       gtk_clusters:
         dev-disabled:
           enabled: false
@@ -87,10 +92,14 @@
       vars:
         docs: "{{ argocd_manifest.stdout | from_yaml_all | list }}"
         server: "{{ docs | selectattr('kind', '==', 'Deployment') | selectattr('metadata.name', '==', 'argocd-server') | first }}"
+        binding_namespaces: "{{ docs | selectattr('kind', '==', 'ClusterRoleBinding') | map(attribute='subjects') | flatten | map(attribute='namespace') | unique }}"
+        repo_names: "{{ docs | selectattr('kind', '==', 'Secret') | map(attribute='metadata.name') }}"
         repo: "{{ docs | selectattr('kind', '==', 'Secret') | selectattr('metadata.name', '==', 'repo-hashicorp') | first }}"
       assert:
         that:
           - server.metadata.namespace == 'override-namespace'
+          - binding_namespaces == ['override-namespace']
+          - "'repo-my-charts' in repo_names"
           - repo.metadata.namespace == 'override-namespace'
           - repo.metadata.labels['argocd.argoproj.io/secret-type'] == 'repository'
           - repo.stringData.url == 'https://helm.releases.hashicorp.com'

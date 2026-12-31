@@ -1,4 +1,18 @@
 ---
+- name: check whether {{ _gtk_argocd.manifest.dir }} is a git clone
+  stat:
+    path: "{{ _gtk_argocd.manifest.dir }}/.git"
+  register: gtk_manifest_clone
+
+- name: refuse to render over your own manifests
+  assert:
+    that:
+      - not gtk_manifest_clone.stat.exists
+      - not _gtk_argocd.manifest.git.repo
+    fail_msg: >-
+      gtk_argocd.manifest.git.enabled is false, but git.repo is set or {{ _gtk_argocd.manifest.dir }} is a git clone.
+      Set git.enabled to true to use your repo, or unset git.repo and use another dir to install upstream Argo CD.
+
 - name: creating argocd manifest dir {{ _gtk_argocd.manifest.dir }}/{{ _gtk_argocd.manifest.sub_path }}
   file:
     path: "{{ _gtk_argocd.manifest.dir }}/{{ _gtk_argocd.manifest.sub_path }}"

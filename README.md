@@ -46,7 +46,8 @@ By default the role renders a kustomization into `gtk_argocd.manifest.dir`. It i
 
 To use your own manifests, pick one:
 
-- Clone a repo into `dir`: set `gtk_argocd.manifest.git.enabled: true` and `git.repo`. Nothing is rendered.
+- Clone a repo into `dir`: set `gtk_argocd.manifest.git.enabled: true`, `git.repo` and a `dir` of its own. git cannot
+  clone into a directory the role has already rendered into. Nothing is rendered.
 - Fill `dir` yourself: set `gtk_argocd.manifest.upstream.enabled: false`, or the role overwrites
   `kustomization.yaml` and `repositories.yaml` there.
 
