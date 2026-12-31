@@ -48,7 +48,7 @@ Two GitHub Actions workflows build/test/publish the role via the [`bradfordwagne
 2. `include_role` (each gated by `gtk_install_dependent_binaries`): `andrewrothstein.unarchivedeps` → `andrewrothstein.kubectl` → `andrewrothstein.argocd` → `bradfordwagner.go-releaser-install` (installs `mkcert`).
 3. `tasks/install_gtk.yml` — downloads/checksums/installs the `gitops-toolkit` binary itself (separate from step 2's dependent-binaries roles, always runs).
 4. `tasks/install_corp_cacert.yml` — optional corporate CA cert install, gated by `gtk_enable_corp_ca`.
-5. Clone the ArgoCD deployment manifest git repo (`_gtk_argocd.manifest.git`).
+5. Put the Argo CD manifest in `_gtk_argocd.manifest.dir`: clone `manifest.git` when it is enabled, otherwise render `templates/argocd/` (`tasks/argocd_manifest.yml`), a kustomization of upstream Argo CD at `gtk_argocd_ver`. `gitops-toolkit` applies that dir with `kubectl apply -k`.
 6. Render `templates/clusters.yaml.j2` → `~/.gitops-toolkit-clusters.yaml`, the config file the `gitops-toolkit` binary consumes.
 7. `tasks/start_clusters.yml` — gated by `_gtk_start_clusters.enabled`.
 

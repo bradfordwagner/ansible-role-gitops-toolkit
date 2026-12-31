@@ -37,6 +37,9 @@
     version: "{{ _gtk_argocd.manifest.git.version }}"
     dest: "{{ _gtk_argocd.manifest.dir }}"
 
+- include_tasks: argocd_manifest.yml
+  when: _gtk_argocd.manifest.upstream.enabled and not _gtk_argocd.manifest.git.enabled
+
 - name: configuring {{ ansible_env.HOME }}/.gitops-toolkit-clusters.yaml
   become: '{{ false if is_wsl else true }}'
   template:

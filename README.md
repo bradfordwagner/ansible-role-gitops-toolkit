@@ -33,9 +33,22 @@ Key variables from `defaults/main.yml` (see the file for the full list and defau
 | `gtk_enable_corp_ca` | `false` | Whether to download/install a corporate CA cert (`gtk_corp_ca_url`, `gtk_corp_ca_path`) |
 | `gtk_cluster_template_yaml` | `clusters.yaml.j2` | Template used to render `~/.gitops-toolkit-clusters.yaml` |
 | `gtk_start_clusters.enabled` | `false` | Whether to actually build the k3d clusters (vs. just installing binaries/config) |
-| `gtk_argocd` | see `defaults/main.yml` | ArgoCD namespace + manifest git repo settings for the admin cluster |
+| `gtk_argocd_ver` | see `defaults/main.yml` | Upstream Argo CD release the rendered manifest installs |
+| `gtk_argocd_helm_repos` | HashiCorp | Helm repositories to register in Argo CD, a list of `name` and `url` |
+| `gtk_argocd` | see `defaults/main.yml` | Argo CD namespace, and where its manifest comes from (see below) |
 | `gtk_clusters_proxy` | `{all_proxy: "", no_proxy: ""}` | Proxy settings injected into each k3d cluster |
 | `gtk_clusters` | see `defaults/main.yml` | Desired-state map of clusters to create — each entry has `enabled`, `labels`, optional `annotations`, optional `git_ops` (marks the cluster as the ArgoCD admin cluster), optional `certs` |
+
+## Argo CD manifest
+
+By default the role renders a kustomization into `gtk_argocd.manifest.dir`. It installs upstream Argo CD at
+`gtk_argocd_ver` and registers `gtk_argocd_helm_repos` as repository Secrets.
+
+To use your own manifests, pick one:
+
+- Clone a repo into `dir`: set `gtk_argocd.manifest.git.enabled: true` and `git.repo`. Nothing is rendered.
+- Fill `dir` yourself: set `gtk_argocd.manifest.upstream.enabled: false`, or the role overwrites
+  `kustomization.yaml` and `repositories.yaml` there.
 
 ## Example Playbook
 
@@ -45,12 +58,6 @@ Key variables from `defaults/main.yml` (see the file for the full list and defau
     - role: bradfordwagner.gitops-toolkit
       gtk_argocd:
         namespace: argocd
-        manifest:
-          dir: "{{ ansible_env.HOME }}/deploy_argocd"
-          git:
-            enabled: true
-            repo: git@github.com:bradfordwagner/deploy-argocd.git
-            version: main
       gtk_clusters:
         dev:
           enabled: true
@@ -65,7 +72,6 @@ Key variables from `defaults/main.yml` (see the file for the full list and defau
           git_ops:
             namespace: argocd
             port: "8080"
-            manifest_path: "{{ ansible_env.HOME }}/deploy_argocd"
             credentials:
               username: admin
               password: admin1234

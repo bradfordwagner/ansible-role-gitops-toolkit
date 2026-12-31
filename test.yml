@@ -52,7 +52,6 @@
           git_ops:
             namespace: "{{ gtk_argocd.namespace }}"
             port: "8080"
-            manifest_path: "{{ ansible_env.HOME }}/deploy_argocd"
             credentials:
               username: admin
               password: admin1234
@@ -63,7 +62,6 @@
           git_ops:
             namespace: "{{ gtk_argocd.namespace }}"
             port: "8080"
-            manifest_path: "{{ ansible_env.HOME }}/deploy_argocd"
             credentials:
               username: admin
               password: admin1234
@@ -76,6 +74,26 @@
         - /usr/local/bin/gitops-toolkit
         - /usr/local/bin/kubectl
         - /usr/local/bin/argocd
+
+    - name: build the rendered argocd manifest
+      command: /usr/local/bin/kubectl kustomize /tmp/argocd_manifest
+      register: argocd_manifest
+      changed_when: false
+      retries: 5
+      delay: 5
+      until: argocd_manifest.rc == 0
+
+    - name: assert argocd is in the configured namespace with its helm repository
+      vars:
+        docs: "{{ argocd_manifest.stdout | from_yaml_all | list }}"
+        server: "{{ docs | selectattr('kind', '==', 'Deployment') | selectattr('metadata.name', '==', 'argocd-server') | first }}"
+        repo: "{{ docs | selectattr('kind', '==', 'Secret') | selectattr('metadata.name', '==', 'repo-hashicorp') | first }}"
+      assert:
+        that:
+          - server.metadata.namespace == 'override-namespace'
+          - repo.metadata.namespace == 'override-namespace'
+          - repo.metadata.labels['argocd.argoproj.io/secret-type'] == 'repository'
+          - repo.stringData.url == 'https://helm.releases.hashicorp.com'
 
     - name: Get Home clusters yaml stat
       stat:

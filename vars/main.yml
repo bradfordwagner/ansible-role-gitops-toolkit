@@ -26,11 +26,13 @@ gtk_corp_ca_file: '{{ gtk_corp_ca_path }}/corp_ca.pem'
 gtk_argocd_defaults:
   namespace: argocd
   manifest:
-    dir: "{{ ansible_env.HOME }}/deploy_argocd"
+    dir: "{{ ansible_env.HOME }}/.gitops-toolkit/argocd"
     sub_path: ""
-    git:
+    upstream:
       enabled: true
-      repo: git@github.com:bradfordwagner/deploy-argocd.git
+    git:
+      enabled: false
+      repo: ""
       version: main
 
 gtk_start_clusters_defaults:

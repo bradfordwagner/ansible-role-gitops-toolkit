@@ -30,15 +30,27 @@ gtk_start_clusters:
 
 gtk_install_dependent_binaries: true
 
+# upstream Argo CD release the rendered manifest installs
+# renovate: datasource=github-releases depName=argoproj/argo-cd
+gtk_argocd_ver: v3.4.6
+# helm repositories registered in Argo CD by the rendered manifest
+gtk_argocd_helm_repos:
+  - name: hashicorp
+    url: https://helm.releases.hashicorp.com
+
 # same as vars/main.yml - gtk_argocd_defaults
 gtk_argocd:
   namespace: argocd
   manifest:
-    dir: "{{ ansible_env.HOME }}/deploy_argocd"
+    dir: "{{ ansible_env.HOME }}/.gitops-toolkit/argocd"
     sub_path: ""
-    git:
+    # render a kustomization of upstream Argo CD into dir; ignored when git.enabled
+    upstream:
       enabled: true
-      repo: git@github.com:bradfordwagner/deploy-argocd.git
+    # clone your own manifest repo into dir instead
+    git:
+      enabled: false
+      repo: ""
       version: main
 
 gtk_clusters_proxy:
@@ -73,7 +85,6 @@ gtk_clusters:
     git_ops:
       namespace: "{{ gtk_argocd.namespace }}"
       port: "8080"
-      manifest_path: "{{ ansible_env.HOME }}/deploy_argocd"
       credentials:
         username: admin
         password: admin1234
