@@ -32,7 +32,7 @@ gtk_install_dependent_binaries: true
 
 # upstream Argo CD release the rendered manifest installs
 # renovate: datasource=github-releases depName=argoproj/argo-cd
-gtk_argocd_ver: v3.4.6
+gtk_argocd_ver: v3.6.7
 # helm repositories registered in Argo CD by the rendered manifest
 gtk_argocd_helm_repos:
   - name: hashicorp
