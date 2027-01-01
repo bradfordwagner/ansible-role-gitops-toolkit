@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: {{ _gtk_argocd.namespace }}
+
+resources:
+  - https://raw.githubusercontent.com/argoproj/argo-cd/{{ gtk_argocd_ver }}/manifests/install.yaml
+{% if gtk_argocd_helm_repos %}
+  - repositories.yaml
+{% endif %}
+
+# upstream binds the ServiceAccounts in `argocd`; `namespace` above moves them but not these subjects
+patches:
+  - target:
+      kind: ClusterRoleBinding
+    patch: |-
+      - op: replace
+        path: /subjects/0/namespace
+        value: {{ _gtk_argocd.namespace }}

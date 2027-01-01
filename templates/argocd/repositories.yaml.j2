@@ -1,0 +1,14 @@
+# Argo CD 3.0 dropped `repositories` in argocd-cm; it reads labeled Secrets instead
+{% for repo in gtk_argocd_helm_repos %}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-{{ repo.name | string | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-|-$', '') }}
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  type: helm
+  name: {{ repo.name | string | to_json }}
+  url: {{ repo.url | string | to_json }}
+{% endfor %}
